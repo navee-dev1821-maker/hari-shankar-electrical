@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Upload, Save } from 'lucide-react';
 import type { Product, ProductCategory } from '../types';
-import { CATEGORIES } from '../services/productService';
 
 interface EditProductModalProps {
   product: Product | null;
+  categories: ProductCategory[];
   onClose: () => void;
   onSave: (updated: Product) => void;
 }
 
 export const EditProductModal: React.FC<EditProductModalProps> = ({
   product,
+  categories,
   onClose,
   onSave,
 }) => {
@@ -152,7 +153,7 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
                 onChange={(e) => setCategory(e.target.value as ProductCategory)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>

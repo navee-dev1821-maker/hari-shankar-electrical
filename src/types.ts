@@ -1,12 +1,6 @@
-export type Category =
-  | 'All Categories'
-  | 'Wires & Cables'
-  | 'Switches & Sockets'
-  | 'LED & Lighting'
-  | 'Pipes & Plumbing'
-  | 'Power Tools & Hardware';
+export type Category = string;
 
-export type ProductCategory = Exclude<Category, 'All Categories'>;
+export type ProductCategory = string;
 
 export type Language = 'en' | 'ta';
 

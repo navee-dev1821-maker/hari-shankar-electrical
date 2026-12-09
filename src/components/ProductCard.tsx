@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { Language, Product } from '../types';
 import { formatINR } from '../services/productService';
-import { CATEGORY_LABELS, UI_STRINGS } from '../i18n/translations';
+import { getCategoryLabel, UI_STRINGS } from '../i18n/translations';
 
 interface ProductCardProps {
   product: Product;
@@ -101,7 +101,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
-            {CATEGORY_LABELS[language][product.category]}
+            {getCategoryLabel(language, product.category)}
           </p>
           <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem]">
             {product.name}

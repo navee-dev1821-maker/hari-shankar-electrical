@@ -36,6 +36,7 @@ export const WiringCalculatorModal: React.FC<WiringCalculatorModalProps> = ({
     const cable25Qty = Math.max(1, Math.ceil(areaSqFt / 500));
     const switchQty = Math.max(10, Math.round(areaSqFt / 40));
     const mcbQty = Math.max(4, Math.ceil(areaSqFt / 250));
+    const ledQty = Math.max(4, Math.ceil(areaSqFt / 160));
     const feet = Number(pipeRunFeet) > 0 ? Number(pipeRunFeet) : 0;
     const pipeQty = feet > 0 ? Math.max(1, Math.ceil(feet / 10)) : 0; // 10 ft per standard CPVC length
 
@@ -55,6 +56,9 @@ export const WiringCalculatorModal: React.FC<WiringCalculatorModalProps> = ({
 
     const havells = findMatch('prod-havells-mcb-16a', 'mcb');
     if (havells) result.push({ product: havells, quantity: mcbQty });
+
+    const ledPanel = findMatch('prod-philips-12w-panel', 'led');
+    if (ledPanel) result.push({ product: ledPanel, quantity: ledQty });
 
     const astral = findMatch('prod-astral-cpvc-1in', 'cpvc');
     if (astral && pipeQty > 0) result.push({ product: astral, quantity: pipeQty });

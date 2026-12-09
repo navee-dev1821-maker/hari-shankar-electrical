@@ -16,13 +16,13 @@ import {
   BookmarkCheck,
   Calculator,
 } from 'lucide-react';
-import type { Category, Language, StoreSettings } from '../types';
+import type { Category, Language, ProductCategory, StoreSettings } from '../types';
 import type { CustomerPublicProfile } from '../services/authService';
-import { CATEGORIES } from '../services/productService';
-import { CATEGORY_LABELS, UI_STRINGS } from '../i18n/translations';
+import { getCategoryLabel, UI_STRINGS } from '../i18n/translations';
 
 interface HeaderProps {
   storeSettings: StoreSettings;
+  categories: ProductCategory[];
   language: Language;
   searchQuery: string;
   onSearchChange: (q: string) => void;
@@ -46,6 +46,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   storeSettings,
+  categories,
   language,
   searchQuery,
   onSearchChange,
@@ -67,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenContact,
 }) => {
   const t = UI_STRINGS[language];
-  const navCategories: Category[] = ['All Categories', ...CATEGORIES];
+  const navCategories: Category[] = ['All Categories', ...categories];
   const [customerMenuOpen, setCustomerMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -276,7 +277,7 @@ export const Header: React.FC<HeaderProps> = ({
                     : 'text-slate-200 hover:bg-slate-700/80 hover:text-white'
                 }`}
               >
-                {CATEGORY_LABELS[language][cat]}
+                {getCategoryLabel(language, cat)}
               </button>
             );
           })}

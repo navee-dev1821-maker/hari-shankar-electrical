@@ -18,6 +18,9 @@ import {
   Search,
   Check,
   Trash2,
+  FolderCog,
+  Pencil,
+  X,
 } from 'lucide-react';
 import type {
   AuthActivityLog,
@@ -29,7 +32,7 @@ import type {
   StoreSettings,
 } from '../types';
 import type { CustomerPublicProfile } from '../services/authService';
-import { CATEGORIES, formatINR } from '../services/productService';
+import { formatINR } from '../services/productService';
 
 type OwnerTab =
   | 'none'
@@ -43,6 +46,7 @@ interface OwnerManagementPanelProps {
   copperRates: CopperWireRates;
   storeSettings: StoreSettings;
   products: Product[];
+  categories: ProductCategory[];
   registeredCustomers: CustomerPublicProfile[];
   authHistory: AuthActivityLog[];
   bulkInquiries: BulkInquiry[];
@@ -50,6 +54,9 @@ interface OwnerManagementPanelProps {
   onUpdateCopperRates: (rates: Omit<CopperWireRates, 'updatedAt'>) => void;
   onUpdateStoreSettings: (settings: StoreSettings) => void;
   onAddProduct: (product: Omit<Product, 'id'>) => void;
+  onAddCategory: (name: string) => void;
+  onRenameCategory: (oldName: string, newName: string) => void;
+  onDeleteCategory: (name: string) => void;
   onResetDefaults: () => void;
   onExportAuthHistoryCSV: () => void;
   onMarkBulkReviewed: (id: string) => void;
@@ -61,6 +68,7 @@ export const OwnerManagementPanel: React.FC<OwnerManagementPanelProps> = ({
   copperRates,
   storeSettings,
   products,
+  categories,
   registeredCustomers,
   authHistory,
   bulkInquiries,
@@ -68,6 +76,9 @@ export const OwnerManagementPanel: React.FC<OwnerManagementPanelProps> = ({
   onUpdateCopperRates,
   onUpdateStoreSettings,
   onAddProduct,
+  onAddCategory,
+  onRenameCategory,
+  onDeleteCategory,
   onResetDefaults,
   onExportAuthHistoryCSV,
   onMarkBulkReviewed,
@@ -104,12 +115,20 @@ export const OwnerManagementPanel: React.FC<OwnerManagementPanelProps> = ({
   // Quick Add New Product state
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
-  const [category, setCategory] = useState<ProductCategory>('Wires & Cables');
+  const [category, setCategory] = useState<ProductCategory>(
+    categories[0] || 'Wires & Cables'
+  );
   const [rate, setRate] = useState('');
   const [mrp, setMrp] = useState('');
   const [unit, setUnit] = useState('coil');
   const [imageUrl, setImageUrl] = useState('');
   const [addedToast, setAddedToast] = useState(false);
+
+  // Category Manager state (Owner Mode Only)
+  const [showCategoryManager, setShowCategoryManager] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [renamingCat, setRenamingCat] = useState<string | null>(null);
+  const [renameCatValue, setRenameCatValue] = useState('');
 
   useEffect(() => {
     setSq10(String(copperRates.sqmm1_0));
@@ -913,19 +932,127 @@ export const OwnerManagementPanel: React.FC<OwnerManagementPanelProps> = ({
         {/* Quick Add New Product Bar */}
         <form
           onSubmit={handleAddSubmit}
-          className="bg-slate-900/80 border border-emerald-700/60 rounded-xl p-3.5"
+          className="bg-slate-900/80 border border-emerald-700/60 rounded-xl p-3.5 space-y-3"
         >
-          <div className="flex items-center justify-between mb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
               Quick Add New Product
             </span>
-            {addedToast && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Product added to catalog!
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {addedToast && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Product added to catalog!
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowCategoryManager((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-[11px] font-bold transition cursor-pointer"
+              >
+                <FolderCog className="w-3.5 h-3.5" />
+                + Manage Categories
+              </button>
+            </div>
           </div>
+
+          {showCategoryManager && (
+            <div className="bg-slate-950/80 border border-amber-400/40 rounded-xl p-3 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-amber-300">
+                  Manage Storefront Categories ({categories.length})
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="New category name..."
+                    className="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newCategoryName.trim()) return;
+                      onAddCategory(newCategoryName.trim());
+                      setCategory(newCategoryName.trim());
+                      setNewCategoryName('');
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {categories.map((cat) => (
+                  <div
+                    key={cat}
+                    className="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1"
+                  >
+                    {renamingCat === cat ? (
+                      <>
+                        <input
+                          type="text"
+                          value={renameCatValue}
+                          onChange={(e) => setRenameCatValue(e.target.value)}
+                          className="w-36 px-2 py-0.5 rounded bg-white text-slate-900 text-xs font-semibold"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (renameCatValue.trim()) {
+                              onRenameCategory(cat, renameCatValue.trim());
+                              if (category === cat) setCategory(renameCatValue.trim());
+                            }
+                            setRenamingCat(null);
+                          }}
+                          className="text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                          title="Save category name"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRenamingCat(null)}
+                          className="text-slate-400 hover:text-white cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-semibold text-slate-200">{cat}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRenamingCat(cat);
+                            setRenameCatValue(cat);
+                          }}
+                          className="text-amber-300 hover:text-amber-200 cursor-pointer"
+                          title={`Rename ${cat}`}
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </button>
+                        {categories.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteCategory(cat)}
+                            className="text-rose-400 hover:text-rose-300 cursor-pointer"
+                            title={`Delete ${cat}`}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
             <div className="lg:col-span-3">
@@ -966,7 +1093,7 @@ export const OwnerManagementPanel: React.FC<OwnerManagementPanelProps> = ({
                 onChange={(e) => setCategory(e.target.value as ProductCategory)}
                 className="w-full px-2.5 py-2 rounded-lg bg-white text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400"
               >
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>

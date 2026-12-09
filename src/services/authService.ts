@@ -2,10 +2,21 @@ import type { AuthActivityLog, Customer, EstimateItem, SavedQuote } from '../typ
 import { assertOwnerSession } from './productService';
 import { syncCollectionToCloud } from './firebaseConfig';
 
-const CUSTOMERS_STORAGE_KEY = 'hs_electrical_customers_v1';
+const CUSTOMERS_STORAGE_KEY = 'hs_customers_v1';
 const CUSTOMER_SESSION_KEY = 'hs_electrical_customer_session_v1';
-const SAVED_QUOTES_STORAGE_KEY = 'hs_electrical_saved_quotes_v1';
-const AUTH_HISTORY_STORAGE_KEY = 'hs_electrical_auth_history_v1';
+const SAVED_QUOTES_STORAGE_KEY = 'hs_saved_quotes_v1';
+const AUTH_HISTORY_STORAGE_KEY = 'hs_auth_logs_v1';
+
+function readWithLegacyFallback(newKey: string, legacyKey: string): string | null {
+  const current = localStorage.getItem(newKey);
+  if (current !== null) return current;
+  const legacy = localStorage.getItem(legacyKey);
+  if (legacy !== null) {
+    localStorage.setItem(newKey, legacy);
+    return legacy;
+  }
+  return null;
+}
 
 export interface CustomerSignUpInput {
   fullName: string;
@@ -53,8 +64,11 @@ function toPublicProfile(c: Customer): CustomerPublicProfile {
 
 function getAllCustomersRaw(): Customer[] {
   try {
-    const raw = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
-    if (!raw) return [];
+    const raw = readWithLegacyFallback(
+      CUSTOMERS_STORAGE_KEY,
+      'hs_electrical_customers_v1'
+    );
+    if (raw === null) return [];
     const parsed = JSON.parse(raw) as Customer[];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -69,8 +83,11 @@ function saveAllCustomersRaw(customers: Customer[]): void {
 
 function getAllQuotesRaw(): SavedQuote[] {
   try {
-    const raw = localStorage.getItem(SAVED_QUOTES_STORAGE_KEY);
-    if (!raw) return [];
+    const raw = readWithLegacyFallback(
+      SAVED_QUOTES_STORAGE_KEY,
+      'hs_electrical_saved_quotes_v1'
+    );
+    if (raw === null) return [];
     const parsed = JSON.parse(raw) as SavedQuote[];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -85,8 +102,11 @@ function saveAllQuotesRaw(quotes: SavedQuote[]): void {
 
 function getAllAuthHistoryRaw(): AuthActivityLog[] {
   try {
-    const raw = localStorage.getItem(AUTH_HISTORY_STORAGE_KEY);
-    if (!raw) return [];
+    const raw = readWithLegacyFallback(
+      AUTH_HISTORY_STORAGE_KEY,
+      'hs_electrical_auth_history_v1'
+    );
+    if (raw === null) return [];
     const parsed = JSON.parse(raw) as AuthActivityLog[];
     return Array.isArray(parsed) ? parsed : [];
   } catch {

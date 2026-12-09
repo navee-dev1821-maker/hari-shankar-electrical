@@ -1,11 +1,12 @@
-import type { Category, Language } from '../types';
+import type { Language } from '../types';
 
-export const CATEGORY_LABELS: Record<Language, Record<Category, string>> = {
+const STATIC_CATEGORY_LABELS: Record<Language, Record<string, string>> = {
   en: {
     'All Categories': 'All Categories',
     'Wires & Cables': 'Wires & Cables',
     'Switches & Sockets': 'Switches & Sockets',
     'LED & Lighting': 'LED & Lighting',
+    'Fans & Appliances': 'Fans & Appliances',
     'Pipes & Plumbing': 'Pipes & Plumbing',
     'Power Tools & Hardware': 'Power Tools & Hardware',
   },
@@ -14,10 +15,15 @@ export const CATEGORY_LABELS: Record<Language, Record<Category, string>> = {
     'Wires & Cables': 'வயர்கள் & கேபிள்கள்',
     'Switches & Sockets': 'சுவிட்சுகள் & சாக்கெட்டுகள்',
     'LED & Lighting': 'LED & விளக்குகள்',
+    'Fans & Appliances': 'மின்விசிறிகள் & சாதனங்கள்',
     'Pipes & Plumbing': 'பைப்புகள் & பிளம்பிங்',
     'Power Tools & Hardware': 'பவர் டூல்ஸ் & ஹார்டுவேர்',
   },
 };
+
+export function getCategoryLabel(language: Language, category: string): string {
+  return STATIC_CATEGORY_LABELS[language][category] || category;
+}
 
 export const UI_STRINGS = {
   en: {

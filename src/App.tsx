@@ -8,14 +8,15 @@ import type {
   EstimateItem,
   Language,
   Product,
+  ProductCategory,
   RateHistoryEntry,
   SavedQuote,
   SortOrder,
   StoreSettings,
 } from './types';
-import { CATEGORIES, productService } from './services/productService';
+import { productService } from './services/productService';
 import { authService, type CustomerPublicProfile } from './services/authService';
-import { CATEGORY_LABELS, UI_STRINGS } from './i18n/translations';
+import { getCategoryLabel, UI_STRINGS } from './i18n/translations';
 import { LiveRateTicker } from './components/LiveRateTicker';
 import { Header } from './components/Header';
 import { BrandShowcase } from './components/BrandShowcase';
@@ -43,6 +44,9 @@ export function App() {
   );
   const [brands, setBrands] = useState<string[]>(() =>
     productService.getBrands()
+  );
+  const [categories, setCategories] = useState<ProductCategory[]>(() =>
+    productService.getCategories()
   );
 
   // Language & Filtering
@@ -125,7 +129,8 @@ export function App() {
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q);
+        p.category.toLowerCase().includes(q) ||
+        p.unit.toLowerCase().includes(q);
       return matchesCategory && matchesBrand && matchesStock && matchesSearch;
     });
 
@@ -329,6 +334,30 @@ export function App() {
     if (!ensureOwner()) return;
     const defaults = productService.resetToDefaults();
     setProducts(defaults);
+    setCategories(productService.getCategories());
+  };
+
+  const handleAddCategory = (name: string) => {
+    if (!ensureOwner()) return;
+    setCategories(productService.addCategory(name));
+  };
+
+  const handleRenameCategory = (oldName: string, newName: string) => {
+    if (!ensureOwner()) return;
+    const res = productService.renameCategory(oldName, newName);
+    setCategories(res.categories);
+    setProducts(res.products);
+    if (selectedCategory === oldName) {
+      setSelectedCategory(newName);
+    }
+  };
+
+  const handleDeleteCategory = (name: string) => {
+    if (!ensureOwner()) return;
+    setCategories(productService.deleteCategory(name));
+    if (selectedCategory === name) {
+      setSelectedCategory('All Categories');
+    }
   };
 
   const handleAddBrand = (brandName: string) => {
@@ -372,7 +401,7 @@ export function App() {
     0
   );
 
-  const categoryPills: Category[] = ['All Categories', ...CATEGORIES];
+  const categoryPills: Category[] = ['All Categories', ...categories];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20">
@@ -389,6 +418,7 @@ export function App() {
       {/* 2. Header & Sub-Navigation */}
       <Header
         storeSettings={storeSettings}
+        categories={categories}
         language={language}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -427,6 +457,7 @@ export function App() {
           copperRates={copperRates}
           storeSettings={storeSettings}
           products={products}
+          categories={categories}
           registeredCustomers={registeredCustomers}
           authHistory={authHistory}
           bulkInquiries={bulkInquiries}
@@ -434,6 +465,9 @@ export function App() {
           onUpdateCopperRates={handleUpdateCopperRates}
           onUpdateStoreSettings={handleUpdateStoreSettings}
           onAddProduct={handleAddProduct}
+          onAddCategory={handleAddCategory}
+          onRenameCategory={handleRenameCategory}
+          onDeleteCategory={handleDeleteCategory}
           onResetDefaults={handleResetDefaults}
           onExportAuthHistoryCSV={handleExportAuthHistoryCSV}
           onMarkBulkReviewed={handleMarkBulkReviewed}
@@ -460,7 +494,7 @@ export function App() {
                       : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
                   }`}
                 >
-                  {CATEGORY_LABELS[language][cat]}
+                  {getCategoryLabel(language, cat)}
                 </button>
               );
             })}
@@ -641,6 +675,7 @@ export function App() {
       {isOwnerMode && (
         <EditProductModal
           product={editingProduct}
+          categories={categories}
           onClose={() => setEditingProduct(null)}
           onSave={handleUpdateProduct}
         />
