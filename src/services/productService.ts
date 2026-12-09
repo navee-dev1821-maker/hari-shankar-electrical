@@ -64,7 +64,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 1850,
     unit: 'coil',
     inStock: true,
-    imageUrl: '/images/finolex-wire.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/finolex-wire.jpg`,
     sku: 'FIN-FR-15',
   },
   {
@@ -76,7 +76,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 48,
     unit: 'piece',
     inStock: true,
-    imageUrl: '/images/anchor-switch.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/anchor-switch.jpg`,
     sku: 'ANC-RM-6A',
   },
   {
@@ -88,7 +88,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 390,
     unit: 'length',
     inStock: true,
-    imageUrl: '/images/astral-pipe.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/astral-pipe.jpg`,
     sku: 'AST-CPVC-10',
   },
   {
@@ -100,7 +100,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 265,
     unit: 'piece',
     inStock: true,
-    imageUrl: '/images/havells-mcb.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/havells-mcb.jpg`,
     sku: 'HAV-E2-16A',
   },
   {
@@ -112,7 +112,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 4200,
     unit: 'unit',
     inStock: true,
-    imageUrl: '/images/bosch-drill.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/bosch-drill.jpg`,
     sku: 'BSH-GSB-13',
   },
   {
@@ -124,7 +124,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 3650,
     unit: 'coil',
     inStock: true,
-    imageUrl: '/images/polycab-cable.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/polycab-cable.jpg`,
     sku: 'PLY-3C-25',
   },
   {
@@ -136,7 +136,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 2850,
     unit: 'unit',
     inStock: true,
-    imageUrl: '/images/crompton-fan.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/crompton-fan.jpg`,
     sku: 'CRM-AUR-12',
   },
   {
@@ -148,7 +148,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     mrp: 2100,
     unit: 'unit',
     inStock: true,
-    imageUrl: '/images/godrej-lock.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}images/godrej-lock.jpg`,
     sku: 'GDJ-TRB-01',
   },
 ];
